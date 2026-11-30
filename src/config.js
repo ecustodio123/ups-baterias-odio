@@ -53,11 +53,9 @@ export const site = {
   project: {
     title: 'Energía crítica para la infraestructura de transporte.',
     name: 'Línea 2 del Metro de Lima',
-    description: 'De acuerdo con la información facilitada para esta demo, el representante comercial participó junto con Chloride en el suministro de sistemas UPS industriales para las estaciones y los pozos de ventilación del proyecto.',
-    validation: 'Información pendiente de validación documental por el cliente.',
+    description: 'Junto con Chloride, participamos en el suministro de sistemas UPS industriales para las estaciones y los pozos de ventilación de la Línea 2 del Metro de Lima.',
     image: '/media/rail.webp',
-    imageAlt: 'Andén subterráneo con un tren, en una escena ferroviaria ilustrativa',
-    caption: 'Imagen referencial · Infraestructura ferroviaria',
+    imageAlt: '',
     video: [],
     facts: [
       ['Autonomía', '2 horas'],

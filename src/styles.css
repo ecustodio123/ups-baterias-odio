@@ -189,10 +189,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .project-grid { display: grid; grid-template-columns: 1fr 1.07fr; gap: 42px clamp(32px, 5.8vw, 90px); align-items: center; }
 .project-copy h3 { margin-top: 22px; color: var(--sky); font: 700 clamp(1.375rem, 2.2vw, 2rem)/1.2 var(--heading); letter-spacing: -.025em; }
 .project-copy > p:not(.eyebrow) { margin-top: 15px; color: #c5d2e1; line-height: 1.75; }
-.project-copy > .validation:not(.eyebrow) { border-left: 2px solid var(--amber); padding-left: 12px; color: #f1c785; font-size: .875rem; }
 .project-photo { display: grid; background: var(--navy-light); }
 .project-photo img, .project-photo video { aspect-ratio: 1.43; height: 100%; min-height: 0; object-fit: cover; }
-.project-photo figcaption { padding: 10px 14px; color: #c8d8ea; font-size: .8125rem; }
 .project-facts { grid-column: 1/-1; display: grid; grid-template-columns: .85fr 1.16fr 1fr 1.36fr .7fr; border-block: 1px solid #6e8baa50; }
 .project-facts > div { padding: 18px; border-right: 1px solid #6e8baa50; }
 .project-facts > div:first-child { padding-left: 0; }

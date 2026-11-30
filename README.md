@@ -20,7 +20,7 @@ La página incluye la directiva `noindex, nofollow`. El formulario funciona como
 
 - Editar la identidad provisional, los datos comerciales, el portafolio, las marcas y el proyecto en `src/config.js`. Configurar `contact.whatsapp` con el número internacional completo en dígitos para activar su enlace.
 - Guardar el material autorizado en `public/media/`. Para activar un video, agregar objetos con `src` y `type` a `hero.video` o `project.video`, por ejemplo `{ src: '/media/proyecto.webm', type: 'video/webm' }`. El primer fotograma configurado en `hero.slides` funciona como imagen de respaldo. Si cambia ese archivo, actualizar también su precarga en `index.html`.
-- Para reemplazar la imagen referencial del Metro, actualizar `project.image`, `project.imageAlt` y `project.caption`. Actualizar por separado el texto del caso cuando el cliente valide el suministro.
+- La imagen del Metro es decorativa. Para mostrar material oficial, actualizar `project.image` y `project.imageAlt`. La participación y el alcance del suministro están pendientes de validación documental por el cliente.
 - Los enlaces abreviados del brief se resolvieron a los dominios de los fabricantes. La referencia adicional redirige al catálogo de Chloride.
 
 ## Imágenes de la demo

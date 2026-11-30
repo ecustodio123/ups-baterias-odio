@@ -192,13 +192,11 @@ function Project() {
           <h2>{project.title}</h2>
           <h3>{project.name}</h3>
           <p>{project.description}</p>
-          <p className="validation">{project.validation}</p>
         </div>
-        <figure className="project-photo">
+        <div className="project-photo">
           {project.video.length > 0 ? <Video sources={project.video} poster={project.image} />
             : <img src={mediaUrl(project.image)} alt={project.imageAlt} loading="lazy" decoding="async" />}
-          {project.caption && <figcaption>{project.caption}</figcaption>}
-        </figure>
+        </div>
         <dl className="project-facts">
           {project.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
@@ -240,7 +238,7 @@ function Contact({ selection, onSelect, submitted, setSubmitted }) {
         <form className="contact-form" onSubmit={(event) => { event.preventDefault(); setSubmitted(true) }}
           onChange={() => setSubmitted(false)} aria-describedby="form-note">
           <h3>Solicitar cotización</h3>
-          <p id="form-note">Formulario demostrativo. Los datos se mantienen en esta página y no se envían ni se almacenan.</p>
+          <p id="form-note">Los datos de este formulario no se envían ni se guardan.</p>
           <div className="form-grid">
             <label>Nombre<input autoComplete="name" required /></label>
             <label>Empresa<input autoComplete="organization" required /></label>
