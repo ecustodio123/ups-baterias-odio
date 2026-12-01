@@ -3,42 +3,45 @@ import { createRoot } from 'react-dom/client'
 import { site } from './config'
 import './styles.css'
 
-const contactLink = '#contacto'
-const staticHeroQuery = '(max-width: 720px), (prefers-reduced-motion: reduce)'
+const staticHeroQuery = '(max-width: 820px), (prefers-reduced-motion: reduce)'
 const mediaUrl = (path) => path.startsWith('/') ? import.meta.env.BASE_URL + path.slice(1) : path
 
-function whatsappUrl(message) {
-  const { greeting, message: generalMessage, whatsapp } = site.contact
-  const text = greeting + ' ' + (message || generalMessage)
-  return 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(text)
+function whatsappUrl(topic = 'general') {
+  const { messages, whatsapp } = site.contact
+  return 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(messages[topic] ?? messages.general)
 }
 
 function ExternalLink({ href, children, ...props }) {
   return <a {...props} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
 }
 
-function WhatsAppLink({ message, ...props }) {
-  return <ExternalLink {...props} href={whatsappUrl(message)} />
+function WhatsAppLink({ topic, ...props }) {
+  return <ExternalLink {...props} href={whatsappUrl(topic)} />
 }
 
 function FloatingWhatsApp() {
   return (
-    <WhatsAppLink className="floating-whatsapp" aria-label={'Abrir WhatsApp al ' + site.contact.phoneLabel}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-        strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="M21 11.7a9 9 0 0 1-13.2 8L3 21l1.3-4.6A9 9 0 1 1 21 11.7Z" />
-        <path d="M8.3 7.8c-.7.4-.9 1.5-.4 2.6a9.7 9.7 0 0 0 5.7 5.5c1.1.4 2.2.1 2.5-.6l.2-.7-2.6-1.3-.8 1a7 7 0 0 1-3.2-3.3l.9-.8L9.4 7.7l-1.1.1Z" />
-      </svg>
-      <span>WhatsApp</span>
-    </WhatsAppLink>
+    <div className="contact-dock">
+      <WhatsAppLink className="floating-whatsapp" aria-label={'Abrir WhatsApp al ' + site.contact.phoneLabel} title="WhatsApp">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+          strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 11.7a9 9 0 0 1-13.2 8L3 21l1.3-4.6A9 9 0 1 1 21 11.7Z" />
+          <path d="M8.3 7.8c-.7.4-.9 1.5-.4 2.6a9.7 9.7 0 0 0 5.7 5.5c1.1.4 2.2.1 2.5-.6l.2-.7-2.6-1.3-.8 1a7 7 0 0 1-3.2-3.3l.9-.8L9.4 7.7l-1.1.1Z" />
+        </svg>
+        <span>WhatsApp</span>
+      </WhatsAppLink>
+    </div>
   )
 }
 
 function Identity() {
+  const { name, logo, descriptor } = site
   return (
     <a className="identity" href="#inicio" data-navigation>
-      <span>{site.name}</span>
-      <small>{site.descriptor}</small>
+      {logo
+        ? <img className="identity-logo" src={mediaUrl(logo.image)} alt={name} width={logo.width} height={logo.height} />
+        : <span>{name}</span>}
+      <small>{descriptor}</small>
     </a>
   )
 }
@@ -71,7 +74,7 @@ function Header() {
         </button>
         <nav id="navigation" className={open ? 'navigation is-open' : 'navigation'} aria-label="Navegación principal">
           {site.navigation.map(([label, id]) => <a key={id} href={'#' + id} data-navigation>{label}</a>)}
-          <a className="button button-header" href={contactLink} data-navigation>Consultar proyecto</a>
+          <WhatsAppLink className="button button-header" topic="epc" data-navigation>Evaluar proyecto</WhatsAppLink>
         </nav>
       </div>
     </header>
@@ -86,7 +89,7 @@ function Video({ sources, poster, background = false }) {
   return (
     <video poster={mediaUrl(poster)} autoPlay={background} controls={!background} muted={background}
       loop={background} playsInline preload="none" aria-hidden={background || undefined}
-      aria-label={background ? undefined : 'Video del proyecto'}>
+      aria-label={background ? undefined : 'Video de infraestructura crítica'}>
       {sources.map(({ src, type }) => <source key={src} src={mediaUrl(src)} type={type} />)}
     </video>
   )
@@ -134,8 +137,8 @@ function Hero() {
             : hero.title}</h1>
           <p className="hero-description">{hero.description}</p>
           <div className="actions">
-            <a className="button button-primary" href="#soluciones">Explorar soluciones</a>
-            <a className="button button-outline" href={contactLink}>Conversemos sobre tu proyecto</a>
+            <a className="button button-primary" href="#soluciones">{hero.primary}</a>
+            <WhatsAppLink className="button button-outline" topic="epc">{hero.secondary}</WhatsAppLink>
           </div>
         </div>
         {!staticHero && (
@@ -161,66 +164,30 @@ function Hero() {
   )
 }
 
-function BrandStrip() {
-  return (
-    <section className="brand-strip" aria-labelledby="brand-strip-title">
-      <div className="shell">
-        <h2 id="brand-strip-title">Tecnología internacional para aplicaciones de alta exigencia.</h2>
-        <ul>{site.brands.map(({ name }) => <li key={name}>{name}</li>)}</ul>
-      </div>
-    </section>
-  )
+function SectionHeading({ eyebrow, title, id }) {
+  return <><Eyebrow>{eyebrow}</Eyebrow><h2 id={id}>{title}</h2></>
 }
 
-function Profile() {
+function Solutions() {
+  const { solutions } = site
   return (
-    <section id="perfil" className="section profile" tabIndex={-1}>
-      <div className="shell profile-grid">
-        <div className="profile-photo">
-          <img src={mediaUrl(site.profile.image)} alt={site.profile.imageAlt} loading="lazy" decoding="async" />
-          <div className="profile-identity">
-            <span>{site.fullName}</span>
-            <small>Vinculación profesional · {site.company}</small>
-          </div>
-        </div>
-        <div className="profile-copy">
-          <Eyebrow>Perfil profesional</Eyebrow>
-          <h2>{site.profile.title}</h2>
-          {site.profile.paragraphs.map((paragraph) => <p className="intro" key={paragraph}>{paragraph}</p>)}
-          <ul className="capabilities">{site.profile.capabilities.map((name) => <li key={name}>{name}</li>)}</ul>
-          <ExternalLink className="button button-light" href={site.contact.linkedin}>Perfil en LinkedIn</ExternalLink>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Solutions({ groupIndex, onGroupChange }) {
-  const selected = site.solutions[groupIndex]
-
-  return (
-    <section id="soluciones" className="section solutions" tabIndex={-1}>
+    <section id="soluciones" className="section solutions" aria-labelledby="solutions-title" tabIndex={-1}>
       <div className="shell">
-        <div className="section-heading">
-          <div><Eyebrow>Catálogo tecnológico</Eyebrow><h2>Soluciones para tu proyecto.</h2></div>
-          <p className="intro">Explora tecnologías de respaldo, almacenamiento e infraestructura según las necesidades de tu operación.</p>
-        </div>
-        <div className="solution-groups" role="group" aria-label="Familias de soluciones">
-          {site.solutions.map(({ group }, index) => (
-            <button key={group} type="button" aria-pressed={index === groupIndex} aria-controls="solution-cards"
-              onClick={() => onGroupChange(index)}>{group}</button>
-          ))}
-        </div>
-        <div id="solution-cards" className="solution-grid" role="region" aria-label={selected.group}>
-          {selected.items.map((solution) => (
-            <article className="solution-card" key={solution.id}>
-              <div className="card-photo"><img src={mediaUrl(solution.image)} alt="" loading="lazy" decoding="async" /></div>
-              <div className="card-content">
-                <h3>{solution.title}</h3>
-                <p>{solution.description}</p>
-                <p className="applications"><span>Aplicaciones</span>{solution.applications}</p>
-                <WhatsAppLink className="text-link" message={'Me gustaría recibir información sobre ' + solution.title + ' para un proyecto.'}
-                  aria-label={'Consultar solución: ' + solution.title}>Consultar solución</WhatsAppLink>
+        <SectionHeading {...solutions} id="solutions-title" />
+        <div className="pillars">
+          {solutions.pillars.map(({ id, role, name, subtitle, description, image, action, anchor, topic }, index) => (
+            <article className="pillar" key={id} id={id} tabIndex={-1}>
+              <div className="pillar-visual">
+                <img src={mediaUrl(image)} alt="" loading="lazy" decoding="async" />
+              </div>
+              <div className="pillar-content">
+                <p className="pillar-type"><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{role}</p>
+                <h3>{name}</h3>
+                <p className="pillar-subtitle">{subtitle}</p>
+                <p className="pillar-description">{description}</p>
+                {anchor
+                  ? <a className="text-link" href={'#' + anchor}>{action}</a>
+                  : <WhatsAppLink className="text-link" topic={topic}>{action}</WhatsAppLink>}
               </div>
             </article>
           ))}
@@ -230,58 +197,55 @@ function Solutions({ groupIndex, onGroupChange }) {
   )
 }
 
-function Brands() {
+function Process({ stages, label, numbered = false }) {
   return (
-    <section id="marcas" className="section brands" tabIndex={-1}>
+    <ol className={numbered ? 'process process-numbered' : 'process'} aria-label={label}>
+      {stages.map((stage, index) => (
+        <li key={stage}>
+          <span aria-hidden="true">{numbered ? String(index + 1).padStart(2, '0') : ''}</span>
+          {stage}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Retrofit() {
+  const { retrofit } = site
+  return (
+    <section id="modernizacion" className="section retrofit" aria-labelledby="retrofit-title" tabIndex={-1}>
       <div className="shell">
-        <Eyebrow>Fabricantes internacionales</Eyebrow>
-        <h2>Fabricantes y tecnologías.</h2>
-        <div className="brand-grid">
-          {site.brands.map(({ name, specialty, url }) => (
-            <article className="brand-card" key={name}>
-              <h3>{name}</h3>
-              {specialty && <p>{specialty}</p>}
-              {url
-                ? <ExternalLink className="text-link" href={url} aria-label={'Sitio oficial de ' + name}>Sitio oficial</ExternalLink>
-                : <WhatsAppLink className="text-link" message={'Me gustaría consultar sobre las tecnologías de ' + name + '.'}>Consultar marca</WhatsAppLink>}
-            </article>
-          ))}
+        <div className="retrofit-grid">
+          <div>
+            <SectionHeading {...retrofit} id="retrofit-title" />
+            {retrofit.paragraphs.map((paragraph) => <p className="intro" key={paragraph}>{paragraph}</p>)}
+            <ul className="retrofit-points">{retrofit.points.map(point => <li key={point}>{point}</li>)}</ul>
+          </div>
+          <div className="retrofit-visual">
+            <img src={mediaUrl(retrofit.image)} alt={retrofit.imageAlt} loading="lazy" decoding="async" />
+            <dl className="retrofit-metrics">
+              {retrofit.metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </div>
         </div>
+        <Process stages={retrofit.stages} label="Flujo de modernización y retrofit" />
+        <WhatsAppLink className="button button-primary" topic="retrofit">{retrofit.action}</WhatsAppLink>
       </div>
     </section>
   )
 }
 
-function Project() {
-  const { project } = site
+function Epc() {
+  const { epc } = site
   return (
-    <section id="proyectos" className="section project" tabIndex={-1}>
+    <section id="enfoque-epc" className="section epc dark-section" aria-labelledby="epc-title" tabIndex={-1}>
       <div className="shell">
-        <div className="project-grid">
-          <div className="project-copy">
-            <Eyebrow>Proyecto destacado</Eyebrow>
-            <h2>{project.title}</h2>
-            <h3>{project.name}</h3>
-            <p className="intro">{project.description}</p>
-          </div>
-          <figure className="project-photo">
-            <div className="project-image">
-              {project.video.length > 0
-                ? <Video sources={project.video} poster={project.image} />
-                : <img className="project-cover" src={mediaUrl(project.image)} alt={project.imageAlt} loading="lazy" decoding="async" />}
-              {project.equipment && <img className="project-equipment" src={mediaUrl(project.equipment)} alt="" loading="lazy" decoding="async" />}
-            </div>
-            {project.caption && <figcaption>{project.caption}</figcaption>}
-          </figure>
+        <div className="epc-head">
+          <div><SectionHeading {...epc} id="epc-title" /></div>
+          <p className="intro">{epc.description}</p>
         </div>
-        <dl className="project-facts">
-          {project.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        {project.status && <p className="project-status">{project.status}</p>}
-        <div className="references">
-          <div><h3>Trayectoria y referencias</h3><p>Proyectos mencionados por Juan. El alcance de su participación está sujeto a confirmación.</p></div>
-          <ul>{site.references.map((name) => <li key={name}>{name}</li>)}</ul>
-        </div>
+        <Process stages={epc.stages} label="Etapas de gestión EPC" numbered />
+        <ul className="epc-tags">{epc.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
       </div>
     </section>
   )
@@ -289,20 +253,14 @@ function Project() {
 
 function Sectors() {
   return (
-    <section id="sectores" className="section sectors" tabIndex={-1}>
+    <section id="sectores" className="section sectors" aria-labelledby="sectors-title" tabIndex={-1}>
       <div className="shell">
-        <Eyebrow>Aplicaciones</Eyebrow>
-        <h2>Sectores de aplicación.</h2>
+        <h2 id="sectors-title">Sectores de aplicación industrial</h2>
         <div className="sector-grid">
-          {site.sectors.map(([name, image, solutions]) => (
+          {site.sectors.map(([name, description, image]) => (
             <article className="sector-card" key={name}>
               <img src={mediaUrl(image)} alt="" loading="lazy" decoding="async" />
-              <div>
-                <h3>{name}</h3>
-                <p>{solutions}</p>
-                <WhatsAppLink className="text-link" message={'Me gustaría evaluar soluciones energéticas para el sector de ' + name + '.'}
-                  aria-label={'Consultar sector: ' + name}>Consultar sector</WhatsAppLink>
-              </div>
+              <div><h3>{name}</h3><p>{description}</p></div>
             </article>
           ))}
         </div>
@@ -311,20 +269,73 @@ function Sectors() {
   )
 }
 
-function Innovation() {
-  const { innovation } = site
+const investmentIcons = {
+  area: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z',
+  hvac: 'M2 8h15a3 3 0 1 0-3-3M2 12h18a2 2 0 1 1-2 2M2 16h10a3 3 0 1 1-3 3',
+  renew: 'M20 7v5h-5M4 17v-5h5M4.7 8a8 8 0 0 1 13.1-2L20 9M4 15l2.2 3A8 8 0 0 0 19.3 16',
+  risk: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v5m0 3h.01',
+}
+
+function Investment() {
+  const { investment } = site
   return (
-    <section className="section innovation" aria-labelledby="innovation-title">
-      <div className="shell innovation-grid">
-        <div>
-          <Eyebrow>Tecnologías de baterías</Eyebrow>
-          <h2 id="innovation-title">{innovation.title}</h2>
-          <p className="intro">{innovation.description}</p>
-          <img className="innovation-image" src={mediaUrl(innovation.image)} alt="" loading="lazy" decoding="async" />
+    <section id="criterio-inversion" className="section investment" aria-labelledby="investment-title" tabIndex={-1}>
+      <div className="shell">
+        <div className="investment-head">
+          <SectionHeading {...investment} id="investment-title" />
+          <p className="intro">{investment.description}</p>
         </div>
-        <dl className="technology-list">
-          {innovation.technologies.map(([name, description]) => <div key={name}><dt>{name}</dt><dd>{description}</dd></div>)}
-        </dl>
+        <table className="comparison" role="table" aria-labelledby="investment-title">
+          <thead role="rowgroup">
+            <tr role="row">
+              {investment.columns.map((column, index) => <th key={column} id={'comparison-' + index} role="columnheader" scope="col">{column}</th>)}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {investment.rows.map(([icon, name, initial, lifecycle]) => (
+              <tr role="row" key={name}>
+                <th id={'variable-' + icon} headers="comparison-0" role="rowheader" scope="row">
+                  <span className="comparison-variable">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                      <path d={investmentIcons[icon]} />
+                    </svg>
+                    {name}
+                  </span>
+                </th>
+                {[initial, lifecycle].map((text, index) => (
+                  <td key={text} role="cell" headers={'variable-' + icon + ' comparison-' + (index + 1)}>
+                    <span className="comparison-mobile-label" aria-hidden="true">{investment.columns[index + 1]}</span>
+                    {text}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function Experience() {
+  const { experience } = site
+  return (
+    <section id="experiencia" className="section experience dark-section" aria-labelledby="experience-title" tabIndex={-1}>
+      <div className="shell">
+        <div className="experience-head">
+          <div><SectionHeading {...experience} id="experience-title" /></div>
+          <p className="intro">{experience.description}</p>
+        </div>
+        <figure className="experience-photo">
+          {experience.video.length > 0
+            ? <Video sources={experience.video} poster={experience.image} />
+            : <img src={mediaUrl(experience.image)} alt={experience.imageAlt} loading="lazy" decoding="async" />}
+          {experience.caption && <figcaption>{experience.caption}</figcaption>}
+        </figure>
+        <ul className="experience-facts">
+          {experience.facts.map(([value, label]) => <li key={value}><strong>{value}</strong><span>{label}</span></li>)}
+        </ul>
       </div>
     </section>
   )
@@ -333,17 +344,33 @@ function Innovation() {
 function Resources() {
   return (
     <section id="recursos" className="section resources" aria-labelledby="resources-title" tabIndex={-1}>
-      <div className="shell resource-grid">
-        <div>
-          <Eyebrow>Recursos técnicos</Eyebrow>
-          <h2 id="resources-title">Información técnica para tu próximo proyecto.</h2>
-        </div>
-        <ul>
-          {site.resources.map(({ title, pdf }) => (
-            <li key={title}>
-              <ExternalLink href={pdf ? mediaUrl(pdf) : whatsappUrl('Me gustaría realizar una consulta sobre ' + title.toLowerCase() + '.')}>
-                <span>{title}</span><small>{pdf ? 'Ver PDF' : 'Consultar'}</small>
-              </ExternalLink>
+      <div className="shell">
+        <Eyebrow>Documentación técnica</Eyebrow>
+        <h2 id="resources-title">Recursos técnicos para proyectos industriales</h2>
+        <ul className="resource-grid">
+          {site.resources.map(({ title, description, manufacturer, pages, pdf, requestLabel, topic }) => (
+            <li className={pages ? 'resource-card' : 'resource-card resource-card-service'} key={title}>
+              <div className="resource-meta">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                  strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M13.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5L13.5 3Z" />
+                  <path d="M13 3v7h7M8 14h8M8 17h6" />
+                </svg>
+                {pages && <span>PDF <span aria-hidden="true">·</span> {pages} {pages === 1 ? 'página' : 'páginas'}</span>}
+              </div>
+              <h3>{title}</h3>
+              {manufacturer && <p className="resource-manufacturer">{manufacturer}</p>}
+              <p className="resource-description">{description}</p>
+              <div className="resource-actions">
+                {pdf ? (
+                  <>
+                    <ExternalLink className="button button-primary" href={mediaUrl(pdf)} aria-label={'Ver PDF de ' + title}>Ver PDF</ExternalLink>
+                    <a className="text-link" href={mediaUrl(pdf)} download aria-label={'Descargar PDF de ' + title}>Descargar PDF</a>
+                  </>
+                ) : (
+                  <WhatsAppLink className="button button-resource" topic={topic} aria-label={requestLabel + ': ' + title}>{requestLabel}</WhatsAppLink>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -353,70 +380,61 @@ function Resources() {
 }
 
 function Contact() {
-  const { contact } = site
   return (
-    <section id="contacto" className="section contact" tabIndex={-1}>
+    <section id="contacto" className="section contact dark-section" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="shell contact-grid">
         <div>
-          <Eyebrow>Contacto comercial</Eyebrow>
-          <h2>{contact.title}</h2>
-          <p className="intro">{contact.description}</p>
-          <WhatsAppLink className="button button-primary">Conversar por WhatsApp</WhatsAppLink>
+          <Eyebrow>Contacto corporativo</Eyebrow>
+          <h2 id="contact-title">{site.contact.title}</h2>
         </div>
         <div className="contact-panel">
-          <h3>{site.name}</h3>
-          <p>{site.descriptor}</p>
-          <address>
-            <WhatsAppLink>{contact.phoneLabel}</WhatsAppLink>
-            <a href={'mailto:' + contact.email}>{contact.email}</a>
-            <ExternalLink href={contact.linkedin}>LinkedIn profesional</ExternalLink>
-          </address>
-          <ul>
-            {contact.actions.map(([label, message]) => (
-              <li key={label}><WhatsAppLink className="button button-outline" message={message}>{label}</WhatsAppLink></li>
-            ))}
-          </ul>
+          <span>WhatsApp corporativo</span>
+          <WhatsAppLink className="contact-number">{site.contact.phoneLabel}</WhatsAppLink>
+          {site.contact.email && <a className="contact-email" href={'mailto:' + site.contact.email}>{site.contact.email}</a>}
+          <div className="actions">
+            <WhatsAppLink className="button button-primary" topic="epc">Evaluar proyecto EPC</WhatsAppLink>
+            <WhatsAppLink className="button button-outline" topic="retrofit">Consultar modernización</WhatsAppLink>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-function Footer({ onGroupChange }) {
-  const { contact } = site
+function Footer() {
   return (
     <footer className="footer">
       <div className="shell">
         <div className="footer-grid">
+          <div><Identity /></div>
+          <nav aria-label="Navegación del pie de página">
+            <h2>Navegación</h2>
+            <ul>
+              {site.navigation.map(([label, id]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}
+              <li><a href="#recursos">Recursos técnicos</a></li>
+            </ul>
+          </nav>
           <div>
-            <Identity />
-            <div className="footer-contact">
-              <WhatsAppLink>{contact.phoneLabel}</WhatsAppLink>
-              <a href={'mailto:' + contact.email}>{contact.email}</a>
-              <ExternalLink href={contact.linkedin}>LinkedIn profesional</ExternalLink>
-            </div>
+            <h2>Soluciones industriales</h2>
+            <ul>
+              {site.solutions.pillars.map(({ id, footer, footerTarget }) => <li key={id}><a href={'#' + (footerTarget || id)}>{footer}</a></li>)}
+            </ul>
           </div>
-          <div><h2>Especialidades</h2><ul>
-            {site.solutions.map(({ group }, index) => <li key={group}><a href="#soluciones" onClick={() => onGroupChange(index)}>{group}</a></li>)}
-            <li><a href="#perfil">Representación comercial</a></li>
-          </ul></div>
-          <nav aria-label="Navegación del pie de página"><h2>Navegación</h2><ul>
-            {site.navigation.map(([label, id]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}
-            <li><a href="#recursos">Recursos técnicos</a></li>
-          </ul></nav>
-          <div><h2>Fabricantes</h2><ul>
-            {site.brands.map(({ name, url }) => <li key={name}>{url ? <ExternalLink href={url}>{name}</ExternalLink> : name}</li>)}
-          </ul></div>
+          <div>
+            <h2>Contacto corporativo</h2>
+            <ul>
+              <li><WhatsAppLink>{site.contact.phoneLabel}</WhatsAppLink></li>
+              {site.contact.email && <li><a href={'mailto:' + site.contact.email}>{site.contact.email}</a></li>}
+            </ul>
+          </div>
         </div>
-        <div className="footer-end"><small>© {new Date().getFullYear()} {site.name}</small><small>{site.credit}</small></div>
+        <div className="footer-end"><small>{site.copyright}</small><small>{site.credit}</small></div>
       </div>
     </footer>
   )
 }
 
 function App() {
-  const [groupIndex, setGroupIndex] = useState(0)
-
   useEffect(() => {
     const id = window.location.hash.slice(1)
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
@@ -424,25 +442,25 @@ function App() {
 
   return (
     <>
-      <a className="skip-link" href="#contenido">Saltar al contenido</a>
-      <Header />
-      <main id="contenido" tabIndex={-1}>
-        <Hero />
-        <BrandStrip />
-        <Profile />
-        <Project />
-        <Solutions groupIndex={groupIndex} onGroupChange={setGroupIndex} />
-        <Brands />
-        <Sectors />
-        <Innovation />
-        <Resources />
-        <Contact />
-      </main>
-      <Footer onGroupChange={setGroupIndex} />
+      <div className="page-scroll">
+        <a className="skip-link" href="#contenido">Saltar al contenido</a>
+        <Header />
+        <main id="contenido" tabIndex={-1}>
+          <Hero />
+          <Solutions />
+          <Retrofit />
+          <Epc />
+          <Sectors />
+          <Investment />
+          <Experience />
+          <Resources />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
       <FloatingWhatsApp />
     </>
   )
 }
 
-document.title = site.name + ' | ' + site.descriptor
 createRoot(document.getElementById('root')).render(<App />)
