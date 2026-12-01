@@ -132,10 +132,11 @@ export const site = {
     ],
   },
   resources: [
-    'Catálogos de fabricantes',
-    'Fichas técnicas de equipos',
-    'Información sobre tecnologías de baterías',
-    'Documentación para licitaciones',
-    'Consultas sobre aplicaciones industriales',
+    { title: 'XCE · XuanChen Electric', pdf: '/docs/xce-xuanchen-electric.pdf' },
+    { title: 'Catálogos de fabricantes' },
+    { title: 'Fichas técnicas de equipos' },
+    { title: 'Información sobre tecnologías de baterías' },
+    { title: 'Documentación para licitaciones' },
+    { title: 'Consultas sobre aplicaciones industriales' },
   ],
 }

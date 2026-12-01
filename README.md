@@ -22,7 +22,7 @@ La página incluye la directiva `noindex, nofollow`. Los enlaces de WhatsApp abr
 - Guardar el material autorizado en `public/media/`. Para activar un video, agregar objetos con `src` y `type` a `hero.video` o `project.video`. Por ejemplo, `{ src: '/media/proyecto.webm', type: 'video/webm' }`. La primera imagen en `hero.slides` es el respaldo estático para pantallas de hasta 720 px y preferencias de movimiento reducido. Si cambia el archivo, actualizar también su precarga en `index.html`.
 - El perfil usa una fotografía de equipamiento. Sustituir `profile.image` y `profile.imageAlt` cuando haya un retrato autorizado.
 - El caso del Metro de Lima está sujeto a validación documental y autorización de publicación. Al incorporar material oficial, revisar `project.image`, `project.imageAlt`, `project.equipment`, `project.caption` y `project.status`. Confirmar el alcance de participación en las demás referencias.
-- Confirmar permisos antes de incorporar logos oficiales. Los recursos técnicos abren consultas por WhatsApp hasta contar con documentación autorizada. El enlace adicional del brief redirige al catálogo de Chloride.
+- Confirmar permisos antes de incorporar logos oficiales. Los recursos técnicos muestran los PDF configurados en `site.resources` y abren consultas por WhatsApp para las demás opciones. El PDF de XCE está en `public/docs/`. El enlace adicional del brief redirige al catálogo de Chloride.
 
 ## Referencias del brief
 

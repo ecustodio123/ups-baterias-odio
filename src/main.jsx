@@ -21,6 +21,19 @@ function WhatsAppLink({ message, ...props }) {
   return <ExternalLink {...props} href={whatsappUrl(message)} />
 }
 
+function FloatingWhatsApp() {
+  return (
+    <WhatsAppLink className="floating-whatsapp" aria-label={'Abrir WhatsApp al ' + site.contact.phoneLabel}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+        strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 11.7a9 9 0 0 1-13.2 8L3 21l1.3-4.6A9 9 0 1 1 21 11.7Z" />
+        <path d="M8.3 7.8c-.7.4-.9 1.5-.4 2.6a9.7 9.7 0 0 0 5.7 5.5c1.1.4 2.2.1 2.5-.6l.2-.7-2.6-1.3-.8 1a7 7 0 0 1-3.2-3.3l.9-.8L9.4 7.7l-1.1.1Z" />
+      </svg>
+      <span>WhatsApp</span>
+    </WhatsAppLink>
+  )
+}
+
 function Identity() {
   return (
     <a className="identity" href="#inicio" data-navigation>
@@ -319,18 +332,18 @@ function Innovation() {
 
 function Resources() {
   return (
-    <section className="section resources" aria-labelledby="resources-title">
+    <section id="recursos" className="section resources" aria-labelledby="resources-title" tabIndex={-1}>
       <div className="shell resource-grid">
         <div>
           <Eyebrow>Recursos técnicos</Eyebrow>
           <h2 id="resources-title">Información técnica para tu próximo proyecto.</h2>
         </div>
         <ul>
-          {site.resources.map((resource) => (
-            <li key={resource}>
-              <WhatsAppLink message={'Me gustaría realizar una consulta sobre ' + resource.toLowerCase() + '.'}>
-                <span>{resource}</span><small>Consultar</small>
-              </WhatsAppLink>
+          {site.resources.map(({ title, pdf }) => (
+            <li key={title}>
+              <ExternalLink href={pdf ? mediaUrl(pdf) : whatsappUrl('Me gustaría realizar una consulta sobre ' + title.toLowerCase() + '.')}>
+                <span>{title}</span><small>{pdf ? 'Ver PDF' : 'Consultar'}</small>
+              </ExternalLink>
             </li>
           ))}
         </ul>
@@ -389,6 +402,7 @@ function Footer({ onGroupChange }) {
           </ul></div>
           <nav aria-label="Navegación del pie de página"><h2>Navegación</h2><ul>
             {site.navigation.map(([label, id]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}
+            <li><a href="#recursos">Recursos técnicos</a></li>
           </ul></nav>
           <div><h2>Fabricantes</h2><ul>
             {site.brands.map(({ name, url }) => <li key={name}>{url ? <ExternalLink href={url}>{name}</ExternalLink> : name}</li>)}
@@ -425,6 +439,7 @@ function App() {
         <Contact />
       </main>
       <Footer onGroupChange={setGroupIndex} />
+      <FloatingWhatsApp />
     </>
   )
 }
