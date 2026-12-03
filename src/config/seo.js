@@ -1,0 +1,21 @@
+export const seo = {
+  name: 'INFINITUM',
+  title: 'UPS Industriales y Baterías de Sodio en Perú | INFINITUM',
+  description: 'Soluciones UPS industriales, baterías de sodio, rectificadores, modernización Chloride y equipamiento eléctrico para proyectos EPC en Perú.',
+  language: 'es-PE',
+  locale: 'es_PE',
+  country: { name: 'Perú', code: 'PE' },
+  publication: { siteUrl: '', indexable: false },
+  themeColor: '#0B1424',
+  favicon: '/brand/infinitum-favicon.png',
+  socialImage: {
+    path: '/brand/infinitum-social.jpg',
+    width: 1200,
+    height: 630,
+    alt: 'INFINITUM, energía crítica industrial. Gabinetes de respaldo eléctrico en una sala técnica ilustrativa.',
+  },
+  logo: { image: '/brand/infinitum.webp', width: 560, height: 230 },
+  email: '',
+  whatsapp: '51999011346',
+  sameAs: [],
+}

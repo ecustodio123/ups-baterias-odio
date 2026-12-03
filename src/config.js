@@ -1,7 +1,9 @@
+import { seo } from './config/seo.js'
+
 export const site = {
-  name: 'INFINITUM',
+  name: seo.name,
   descriptor: 'Sistemas de Energía Ininterrumpida de Alta Confiabilidad para Cargas Industriales Críticas.',
-  logo: { image: '/brand/infinitum.webp', width: 560, height: 230 },
+  logo: seo.logo,
   credit: 'Desarrollado por Kafka Tech.',
   copyright: '© 2026 INFINITUM. Todos los derechos reservados.',
   navigation: [
@@ -11,8 +13,8 @@ export const site = {
   ],
   contact: {
     title: '¿Tiene una especificación técnica, licitación EPC o plan de modernización en curso?',
-    whatsapp: '51999011346',
-    email: '',
+    whatsapp: seo.whatsapp,
+    email: seo.email,
     messages: {
       general: 'Hola, he visitado la página web de INFINITUM y me gustaría recibir información sobre sus soluciones industriales.',
       retrofit: 'Hola, estoy interesado en evaluar la modernización de equipos Chloride o la migración de bancos de baterías a tecnología de sodio SMC.',
@@ -36,7 +38,7 @@ export const site = {
     video: [],
     videoPoster: '',
     slides: [
-      { image: '/media/hero-ups.webp', label: 'UPS industriales', position: '65% center' },
+      { image: '/media/hero-ups.webp', responsive: '/media/hero-ups-768.webp', label: 'UPS industriales', position: '65% center' },
       { image: '/media/rail.webp', label: 'Transporte ferroviario', position: '70% center' },
       { image: '/media/sector-mining.webp', label: 'Minería', position: '60% 55%' },
       { image: '/media/hero-switchgear.webp', label: 'Equipamiento eléctrico', position: '64% center' },
@@ -183,6 +185,7 @@ export const site = {
     caption: 'Visualización de infraestructura ferroviaria',
     video: [],
     videoPoster: '',
+    videoTracks: [],
     facts: [['2 horas', 'de autonomía'], ['UPS industriales', 'Respaldo de energía'], ['Baterías de sodio SMC', 'Almacenamiento de respaldo'], ['Infraestructura ferroviaria', 'Aplicaciones críticas']],
   },
   resources: [
