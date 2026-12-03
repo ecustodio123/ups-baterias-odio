@@ -183,9 +183,10 @@ function Solutions() {
               </div>
               <div className="pillar-content">
                 <p className="pillar-type"><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{role}</p>
-                <h3>{logo
-                  ? <img className="pillar-logo" src={mediaUrl(logo)} alt={name} loading="lazy" decoding="async" />
-                  : name}</h3>
+                <div className="pillar-heading">
+                  {logo && <img className="pillar-logo" src={mediaUrl(logo)} alt="" loading="lazy" decoding="async" />}
+                  <h3>{name}</h3>
+                </div>
                 <p className="pillar-subtitle">{subtitle}</p>
                 <p className="pillar-description">{description}</p>
                 {anchor

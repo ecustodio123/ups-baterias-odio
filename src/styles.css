@@ -186,8 +186,20 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pillar:first-child :is(.pillar-type, .pillar-subtitle, .text-link) { color: var(--sky); }
 .pillar:first-child .pillar-description { color: #e1ebf5; }
 
-.pillar-logo { width: auto; height: 42px; max-width: min(100%, 180px); object-fit: contain; object-position: left; }
-.pillar:first-child .pillar-logo { padding: 4px 8px; background: white; border-radius: 2px; }
+.pillar-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; width: 100%; }
+.pillar-heading h3 { flex: 1 1 200px; min-width: 0; }
+.pillar-logo + h3 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
+.pillar-logo {
+  flex: none;
+  width: clamp(110px, 12vw, 142px);
+  max-width: 100%;
+  height: 54px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: white;
+  object-fit: contain;
+}
 .pillar-content .text-link + .text-link { margin-top: 0; }
 
 .xce-portfolio { margin-top: clamp(34px, 5vw, 70px); padding-top: clamp(27px, 4vw, 54px); border-top: 1px solid var(--line); }
