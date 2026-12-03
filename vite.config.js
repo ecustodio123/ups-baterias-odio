@@ -26,11 +26,10 @@ function publicationConfig(mode, command) {
   if (mediaPreview && process.env.CF_PAGES === '1') {
     throw new Error('La vista audiovisual de revisión solo puede compilarse localmente.')
   }
-  const mediaPublic = env.INFINITUM_MEDIA_PUBLIC === 'true'
   const manufacturerImagesPublic = env.INFINITUM_MANUFACTURER_IMAGES_PUBLIC === 'true'
   const indexable = command === 'build' && !mediaPreview && enabled === 'true'
   if (indexable && !siteUrl) throw new Error('Confirma INFINITUM_SITE_URL antes de habilitar la indexación.')
-  return { siteUrl, indexable, mediaPreview, mediaPublic, manufacturerImagesPublic }
+  return { siteUrl, indexable, mediaPreview, manufacturerImagesPublic }
 }
 
 function structuredData(siteUrl) {
@@ -98,7 +97,7 @@ async function prepareMedia(root, outDir, mediaPreview, paths) {
   }
 }
 
-function siteHtml({ siteUrl, indexable, mediaPreview, mediaPublic, manufacturerImagesPublic }) {
+function siteHtml({ siteUrl, indexable, mediaPreview, manufacturerImagesPublic }) {
   let config
   const absolute = (path) => siteUrl ? new URL(path, siteUrl).href : path
   const image = seo.socialImage
@@ -146,11 +145,11 @@ function siteHtml({ siteUrl, indexable, mediaPreview, mediaPublic, manufacturerI
     async writeBundle() {
       if (config.command !== 'build' || config.build.watch || !config.build.write) return
       const outDir = resolve(config.root, config.build.outDir)
-      const assets = [
-        ...(mediaPreview || mediaPublic ? Object.values(industrialVideos).flatMap(({ src, poster }) => [src, poster]) : []),
-        ...(mediaPreview || manufacturerImagesPublic ? manufacturerAssetPaths : []),
-      ]
-      if (assets.length) await prepareMedia(config.root, outDir, mediaPreview, assets)
+      const videoAssets = Object.values(industrialVideos).flatMap(({ src, poster }) => [src, poster])
+      await prepareMedia(config.root, outDir, false, videoAssets)
+      if (mediaPreview || manufacturerImagesPublic) {
+        await prepareMedia(config.root, outDir, mediaPreview, manufacturerAssetPaths)
+      }
       const entry = resolve(outDir, 'index.html')
       const renderer = await createServer({
         root: config.root,
@@ -188,7 +187,6 @@ export default defineConfig(({ mode, command }) => {
   return {
     appType: 'mpa',
     define: {
-      __INFINITUM_MEDIA_ENABLED__: publication.mediaPreview || publication.mediaPublic,
       __INFINITUM_MANUFACTURER_IMAGES_ENABLED__: publication.mediaPreview || publication.manufacturerImagesPublic,
     },
     ...(publication.mediaPreview && { build: { outDir: 'dist-media-preview' } }),

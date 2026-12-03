@@ -226,9 +226,7 @@ function Solutions({ activeVideo, onActivate }) {
           ))}
         </div>
         <ChlorideProfile />
-        {__INFINITUM_MEDIA_ENABLED__ && (
-          <ManufacturerVideo video={industrialVideos.chloride} activeVideo={activeVideo} onActivate={onActivate} featured />
-        )}
+        <ManufacturerVideo video={industrialVideos.chloride} activeVideo={activeVideo} onActivate={onActivate} featured />
         <XcePortfolio />
       </div>
     </section>
@@ -405,17 +403,15 @@ function Retrofit({ activeVideo, onActivate }) {
           </div>
           <p className="sodium-note">{sodium.note}</p>
         </section>
-        {__INFINITUM_MEDIA_ENABLED__ && (
-          <section className="retrofit-videos" aria-labelledby="retrofit-videos-title">
-            <h2 id="retrofit-videos-title">Tecnología de baterías de sodio en acción</h2>
-            <p className="intro">Conozca mediante demostraciones audiovisuales del fabricante los aspectos de integración industrial y evaluación de seguridad de la tecnología de baterías de sodio-metal cloruro.</p>
-            <div className="retrofit-video-grid">
-              {[industrialVideos.integration, industrialVideos.thermal].map(video => (
-                <ManufacturerVideo key={video.id} video={video} activeVideo={activeVideo} onActivate={onActivate} />
-              ))}
-            </div>
-          </section>
-        )}
+        <section className="retrofit-videos" aria-labelledby="retrofit-videos-title">
+          <h2 id="retrofit-videos-title">Tecnología de baterías de sodio en acción</h2>
+          <p className="intro">Conozca mediante demostraciones audiovisuales del fabricante los aspectos de integración industrial y evaluación de seguridad de la tecnología de baterías de sodio-metal cloruro.</p>
+          <div className="retrofit-video-grid">
+            {[industrialVideos.integration, industrialVideos.thermal].map(video => (
+              <ManufacturerVideo key={video.id} video={video} activeVideo={activeVideo} onActivate={onActivate} />
+            ))}
+          </div>
+        </section>
       </div>
     </section>
   )
