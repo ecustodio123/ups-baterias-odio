@@ -48,7 +48,7 @@ export const site = {
     pillars: [
       {
         id: 'chloride',
-        logo: '',
+        logo: '/brand/chloride.webp',
         role: 'Fabricante',
         name: 'Chloride',
         footer: 'Chloride Industrial',
@@ -72,7 +72,7 @@ export const site = {
       },
       {
         id: 'xce',
-        logo: '',
+        logo: '/brand/xce.png',
         role: 'Fabricante',
         name: 'XCE · XuanChen Electric',
         footer: 'XCE · XuanChen Electric',
