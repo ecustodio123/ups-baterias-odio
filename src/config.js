@@ -12,7 +12,6 @@ export const site = {
   contact: {
     title: '¿Tiene una especificación técnica, licitación EPC o plan de modernización en curso?',
     whatsapp: '51999011346',
-    phoneLabel: '+51 999 011 346',
     email: '',
     messages: {
       general: 'Hola, he visitado la página web de INFINITUM y me gustaría recibir información sobre sus soluciones industriales.',
@@ -35,6 +34,7 @@ export const site = {
     secondary: 'Evaluar especificación de proyecto',
     rotationMs: 5000,
     video: [],
+    videoPoster: '',
     slides: [
       { image: '/media/hero-ups.webp', label: 'UPS industriales', position: '65% center' },
       { image: '/media/rail.webp', label: 'Transporte ferroviario', position: '70% center' },
@@ -48,6 +48,7 @@ export const site = {
     pillars: [
       {
         id: 'chloride',
+        logo: '',
         role: 'Fabricante',
         name: 'Chloride',
         footer: 'Chloride Industrial',
@@ -71,6 +72,7 @@ export const site = {
       },
       {
         id: 'xce',
+        logo: '',
         role: 'Fabricante',
         name: 'XCE · XuanChen Electric',
         footer: 'XCE · XuanChen Electric',
@@ -79,6 +81,49 @@ export const site = {
         image: '/media/hero-switchgear.webp',
         action: 'Consultar soluciones XCE',
         topic: 'xce',
+      },
+    ],
+  },
+  xce: {
+    title: 'XCE · XuanChen Electric — Infraestructura eléctrica e integración industrial.',
+    description: 'Fabricante chino fundado en 2005, especializado en soluciones de transformación, protección, maniobra y distribución eléctrica, con un portafolio de equipos destinados a proyectos energéticos e industriales.',
+    url: 'https://www.xcepower.com/',
+    products: [
+      {
+        title: 'Transformadores secos',
+        description: 'Equipos de transformación eléctrica sin aceite aislante.',
+        url: 'https://www.xcepower.com/dry-type-transformer/',
+        image: '',
+      },
+      {
+        title: 'Transformadores en aceite',
+        description: 'Soluciones de transformación y distribución de energía eléctrica.',
+        url: 'https://www.xcepower.com/oil-immersed-transformer/',
+        image: '',
+      },
+      {
+        title: 'Celdas de media y alta tensión',
+        description: 'Equipamiento de protección, maniobra y control para sistemas eléctricos.',
+        url: 'https://www.xcepower.com/high-voltage-cabinet/',
+        image: '',
+      },
+      {
+        title: 'Tableros de baja tensión',
+        description: 'Soluciones de distribución, protección y control eléctrico.',
+        url: 'https://www.xcepower.com/low-voltage-cabinet/',
+        image: '',
+      },
+      {
+        title: 'Subestaciones compactas y prefabricadas',
+        description: 'Sistemas integrados de transformación y distribución eléctrica.',
+        url: 'https://www.xcepower.com/prefabricated-substation/',
+        image: '',
+      },
+      {
+        title: 'Unidades de anillo RMU',
+        description: 'Equipamiento compacto para maniobra y distribución en redes eléctricas.',
+        url: 'https://www.xcepower.com/ring-main-unit/',
+        image: '',
       },
     ],
   },
@@ -137,6 +182,7 @@ export const site = {
     imageAlt: 'Andén ferroviario subterráneo con tren y vías, en una escena ilustrativa',
     caption: 'Visualización de infraestructura ferroviaria',
     video: [],
+    videoPoster: '',
     facts: [['2 horas', 'de autonomía'], ['UPS industriales', 'Respaldo de energía'], ['Baterías de sodio SMC', 'Almacenamiento de respaldo'], ['Infraestructura ferroviaria', 'Aplicaciones críticas']],
   },
   resources: [

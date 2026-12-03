@@ -22,7 +22,7 @@ function WhatsAppLink({ topic, ...props }) {
 function FloatingWhatsApp() {
   return (
     <div className="contact-dock">
-      <WhatsAppLink className="floating-whatsapp" aria-label={'Abrir WhatsApp al ' + site.contact.phoneLabel} title="WhatsApp">
+      <WhatsAppLink className="floating-whatsapp" aria-label="Consultar por WhatsApp" title="WhatsApp">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
           strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
           <path d="M21 11.7a9 9 0 0 1-13.2 8L3 21l1.3-4.6A9 9 0 1 1 21 11.7Z" />
@@ -88,7 +88,8 @@ function Eyebrow({ children }) {
 function Video({ sources, poster, background = false }) {
   return (
     <video poster={mediaUrl(poster)} autoPlay={background} controls={!background} muted={background}
-      loop={background} playsInline preload="none" aria-hidden={background || undefined}
+      loop={background} playsInline preload={background ? undefined : 'none'}
+      loading={background ? undefined : 'lazy'} aria-hidden={background || undefined}
       aria-label={background ? undefined : 'Video de infraestructura crítica'}>
       {sources.map(({ src, type }) => <source key={src} src={mediaUrl(src)} type={type} />)}
     </video>
@@ -126,7 +127,7 @@ function Hero() {
           <img key={image} src={mediaUrl(image)} alt="" className={index === current ? 'is-active' : ''}
             style={{ objectPosition: position }} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async" />
         ))}
-        {showVideo && <Video sources={hero.video} poster={hero.slides[0].image} background />}
+        {showVideo && <Video sources={hero.video} poster={hero.videoPoster || hero.slides[0].image} background />}
       </div>
       <div className="hero-shade" />
       <div className="shell hero-inner">
@@ -175,23 +176,54 @@ function Solutions() {
       <div className="shell">
         <SectionHeading {...solutions} id="solutions-title" />
         <div className="pillars">
-          {solutions.pillars.map(({ id, role, name, subtitle, description, image, action, anchor, topic }, index) => (
+          {solutions.pillars.map(({ id, role, name, subtitle, description, image, logo, action, anchor, topic }, index) => (
             <article className="pillar" key={id} id={id} tabIndex={-1}>
               <div className="pillar-visual">
                 <img src={mediaUrl(image)} alt="" loading="lazy" decoding="async" />
               </div>
               <div className="pillar-content">
                 <p className="pillar-type"><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{role}</p>
-                <h3>{name}</h3>
+                <h3>{logo
+                  ? <img className="pillar-logo" src={mediaUrl(logo)} alt={name} loading="lazy" decoding="async" />
+                  : name}</h3>
                 <p className="pillar-subtitle">{subtitle}</p>
                 <p className="pillar-description">{description}</p>
                 {anchor
                   ? <a className="text-link" href={'#' + anchor}>{action}</a>
                   : <WhatsAppLink className="text-link" topic={topic}>{action}</WhatsAppLink>}
+                {id === 'xce' && <a className="text-link" href="#portafolio-xce">Explorar portafolio XCE</a>}
               </div>
             </article>
           ))}
         </div>
+        <XcePortfolio />
+      </div>
+    </section>
+  )
+}
+
+function XcePortfolio() {
+  const { title, description, url, products } = site.xce
+
+  return (
+    <section id="portafolio-xce" className="xce-portfolio" aria-labelledby="xce-title" tabIndex={-1}>
+      <h3 id="xce-title">{title}</h3>
+      <p className="intro">{description}</p>
+      <ul className="xce-products">
+        {products.map(({ title, description, url, image }) => (
+          <li className="xce-product" key={title}>
+            {image && <img src={mediaUrl(image)} alt={title} loading="lazy" decoding="async" />}
+            <div className="xce-product-copy">
+              <h4>{title}</h4>
+              <p>{description}</p>
+              <ExternalLink className="text-link" href={url} aria-label={'Ver ficha de ' + title + ' en XCE'}>Ver ficha en XCE</ExternalLink>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="actions">
+        <WhatsAppLink className="button button-primary" topic="xce">Solicitar información técnica de XCE</WhatsAppLink>
+        <ExternalLink className="button button-resource" href={url}>Sitio oficial de XCE</ExternalLink>
       </div>
     </section>
   )
@@ -329,7 +361,7 @@ function Experience() {
         </div>
         <figure className="experience-photo">
           {experience.video.length > 0
-            ? <Video sources={experience.video} poster={experience.image} />
+            ? <Video sources={experience.video} poster={experience.videoPoster || experience.image} />
             : <img src={mediaUrl(experience.image)} alt={experience.imageAlt} loading="lazy" decoding="async" />}
           {experience.caption && <figcaption>{experience.caption}</figcaption>}
         </figure>
@@ -389,10 +421,10 @@ function Contact() {
         </div>
         <div className="contact-panel">
           <span>WhatsApp corporativo</span>
-          <WhatsAppLink className="contact-number">{site.contact.phoneLabel}</WhatsAppLink>
           {site.contact.email && <a className="contact-email" href={'mailto:' + site.contact.email}>{site.contact.email}</a>}
           <div className="actions">
-            <WhatsAppLink className="button button-primary" topic="epc">Evaluar proyecto EPC</WhatsAppLink>
+            <WhatsAppLink className="button button-primary">Consultar por WhatsApp</WhatsAppLink>
+            <WhatsAppLink className="button button-outline" topic="epc">Evaluar proyecto EPC</WhatsAppLink>
             <WhatsAppLink className="button button-outline" topic="retrofit">Consultar modernización</WhatsAppLink>
           </div>
         </div>
@@ -423,7 +455,7 @@ function Footer() {
           <div>
             <h2>Contacto corporativo</h2>
             <ul>
-              <li><WhatsAppLink>{site.contact.phoneLabel}</WhatsAppLink></li>
+              <li><WhatsAppLink>Consultar por WhatsApp</WhatsAppLink></li>
               {site.contact.email && <li><a href={'mailto:' + site.contact.email}>{site.contact.email}</a></li>}
             </ul>
           </div>
