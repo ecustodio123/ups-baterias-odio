@@ -1,10 +1,12 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { createServer, defineConfig, loadEnv } from 'vite'
 import { seo } from './src/config/seo.js'
 import { site } from './src/config.js'
+import { industrialVideos } from './src/config/videos.js'
+import { manufacturerAssetPaths } from './src/config/manufacturers.js'
 
 function publicationConfig(mode, command) {
   const env = loadEnv(mode, process.cwd(), 'INFINITUM_')
@@ -20,9 +22,15 @@ function publicationConfig(mode, command) {
     throw new Error('INFINITUM_INDEXABLE admite únicamente true o false.')
   }
 
-  const indexable = command === 'build' && enabled === 'true'
+  const mediaPreview = mode === 'media-preview'
+  if (mediaPreview && process.env.CF_PAGES === '1') {
+    throw new Error('La vista audiovisual de revisión solo puede compilarse localmente.')
+  }
+  const mediaPublic = env.INFINITUM_MEDIA_PUBLIC === 'true'
+  const manufacturerImagesPublic = env.INFINITUM_MANUFACTURER_IMAGES_PUBLIC === 'true'
+  const indexable = command === 'build' && !mediaPreview && enabled === 'true'
   if (indexable && !siteUrl) throw new Error('Confirma INFINITUM_SITE_URL antes de habilitar la indexación.')
-  return { siteUrl, indexable }
+  return { siteUrl, indexable, mediaPreview, mediaPublic, manufacturerImagesPublic }
 }
 
 function structuredData(siteUrl) {
@@ -69,7 +77,28 @@ function structuredData(siteUrl) {
   }
 }
 
-function siteHtml({ siteUrl, indexable }) {
+async function prepareMedia(root, outDir, mediaPreview, paths) {
+  const sourceDir = resolve(root, mediaPreview ? '.local-media' : 'public')
+
+  for (const path of new Set(paths)) {
+    const relative = path.slice(1)
+    const source = resolve(sourceDir, relative)
+    const info = await stat(source).catch(error => {
+      if (error.code !== 'ENOENT') throw error
+      throw new Error('Falta el recurso audiovisual ' + source)
+    })
+    if (!info.isFile() || info.size > 25 * 1024 * 1024) {
+      throw new Error('El recurso audiovisual no cumple el límite de 25 MiB: ' + source)
+    }
+    if (mediaPreview) {
+      const target = resolve(outDir, relative)
+      await mkdir(dirname(target), { recursive: true })
+      await copyFile(source, target)
+    }
+  }
+}
+
+function siteHtml({ siteUrl, indexable, mediaPreview, mediaPublic, manufacturerImagesPublic }) {
   let config
   const absolute = (path) => siteUrl ? new URL(path, siteUrl).href : path
   const image = seo.socialImage
@@ -117,10 +146,16 @@ function siteHtml({ siteUrl, indexable }) {
     async writeBundle() {
       if (config.command !== 'build' || config.build.watch || !config.build.write) return
       const outDir = resolve(config.root, config.build.outDir)
+      const assets = [
+        ...(mediaPreview || mediaPublic ? Object.values(industrialVideos).flatMap(({ src, poster }) => [src, poster]) : []),
+        ...(mediaPreview || manufacturerImagesPublic ? manufacturerAssetPaths : []),
+      ]
+      if (assets.length) await prepareMedia(config.root, outDir, mediaPreview, assets)
       const entry = resolve(outDir, 'index.html')
       const renderer = await createServer({
         root: config.root,
         configFile: false,
+        define: config.define,
         server: { middlewareMode: true, hmr: false, watch: null },
       })
       try {
@@ -148,7 +183,15 @@ function siteHtml({ siteUrl, indexable }) {
   }
 }
 
-export default defineConfig(({ mode, command }) => ({
-  appType: 'mpa',
-  plugins: [siteHtml(publicationConfig(mode, command))],
-}))
+export default defineConfig(({ mode, command }) => {
+  const publication = publicationConfig(mode, command)
+  return {
+    appType: 'mpa',
+    define: {
+      __INFINITUM_MEDIA_ENABLED__: publication.mediaPreview || publication.mediaPublic,
+      __INFINITUM_MANUFACTURER_IMAGES_ENABLED__: publication.mediaPreview || publication.manufacturerImagesPublic,
+    },
+    ...(publication.mediaPreview && { build: { outDir: 'dist-media-preview' } }),
+    plugins: [siteHtml(publication)],
+  }
+})

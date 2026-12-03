@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from './config'
+import { industrialVideos } from './config/videos'
+import { chloride, sodium, xce } from './config/manufacturers'
+import IndustrialVideo from './IndustrialVideo'
 
 const staticHeroQuery = '(max-width: 820px), (prefers-reduced-motion: reduce)'
 const mediaUrl = (path) => path.startsWith('/') ? import.meta.env.BASE_URL + path.slice(1) : path
@@ -18,17 +21,18 @@ const imageDimensions = {
   '/brand/xce.png': { width: 335, height: 128 },
 }
 
-function whatsappUrl(topic = 'general') {
+function whatsappUrl(topic = 'general', detail) {
   const { messages, whatsapp } = site.contact
-  return 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(messages[topic] ?? messages.general)
+  const message = messages[topic] ?? messages.general
+  return 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(detail ? message + ' ' + detail + '.' : message)
 }
 
 function ExternalLink({ href, children, ...props }) {
   return <a {...props} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
 }
 
-function WhatsAppLink({ topic, ...props }) {
-  return <ExternalLink {...props} href={whatsappUrl(topic)} />
+function WhatsAppLink({ topic, detail, ...props }) {
+  return <ExternalLink {...props} href={whatsappUrl(topic, detail)} />
 }
 
 function FloatingWhatsApp() {
@@ -193,7 +197,7 @@ function SectionHeading({ eyebrow, title, id }) {
   return <><Eyebrow>{eyebrow}</Eyebrow><h2 id={id}>{title}</h2></>
 }
 
-function Solutions() {
+function Solutions({ activeVideo, onActivate }) {
   const { solutions } = site
   return (
     <section id="soluciones" className="section solutions" aria-labelledby="solutions-title" tabIndex={-1}>
@@ -221,36 +225,126 @@ function Solutions() {
             </article>
           ))}
         </div>
+        <ChlorideProfile />
+        {__INFINITUM_MEDIA_ENABLED__ && (
+          <ManufacturerVideo video={industrialVideos.chloride} activeVideo={activeVideo} onActivate={onActivate} featured />
+        )}
         <XcePortfolio />
       </div>
     </section>
   )
 }
 
-function XcePortfolio() {
-  const { title, description, url, products } = site.xce
+function ManufacturerImage({ image, className }) {
+  if (!__INFINITUM_MANUFACTURER_IMAGES_ENABLED__) return null
+  return <img className={className} src={mediaUrl(image.src)} alt={image.alt} loading="lazy" decoding="async" />
+}
 
+function ChlorideProfile() {
   return (
-    <section id="portafolio-xce" className="xce-portfolio" aria-labelledby="xce-title" tabIndex={-1}>
-      <h2 id="xce-title">{title}</h2>
-      <p className="intro">{description}</p>
-      <ul className="xce-products">
-        {products.map(({ title, description, url, image }) => (
-          <li className="xce-product" key={title}>
-            {image && <img src={mediaUrl(image)} alt={title} loading="lazy" decoding="async" />}
-            <div className="xce-product-copy">
+    <section className="manufacturer-section" aria-labelledby="chloride-profile-title">
+      <div className="manufacturer-intro">
+        <div>
+          <h2 id="chloride-profile-title">{chloride.title}</h2>
+          <p className="intro">{chloride.description}</p>
+          <ul className="manufacturer-tags" aria-label="Sectores de aplicación de Chloride">
+            {chloride.sectors.map(sector => <li key={sector}>{sector}</li>)}
+          </ul>
+        </div>
+        <ManufacturerImage className="manufacturer-photo" image={chloride.photo} />
+      </div>
+      <ul className="chloride-families" aria-label="Familias de productos Chloride">
+        {chloride.families.map(([name, description, image]) => (
+          <li className="manufacturer-card" key={name}>
+            <ManufacturerImage className="manufacturer-equipment" image={image} />
+            <div><h3>{name}</h3><p>{description}</p></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function XcePortfolio() {
+  return (
+    <section id="portafolio-xce" className="manufacturer-section xce-portfolio" aria-labelledby="xce-title" tabIndex={-1}>
+      <div className="manufacturer-intro">
+        <div>
+          <Eyebrow>{xce.eyebrow}</Eyebrow>
+          <h2 id="xce-title">{xce.title}</h2>
+          <p className="manufacturer-subtitle">{xce.subtitle}</p>
+          <p className="intro">{xce.description}</p>
+          <div className="actions">
+            <WhatsAppLink className="button button-primary" topic="xce">Solicitar información técnica de XCE</WhatsAppLink>
+            <ExternalLink className="button button-resource" href={xce.url}>Sitio oficial de XCE</ExternalLink>
+          </div>
+        </div>
+        {__INFINITUM_MANUFACTURER_IMAGES_ENABLED__ && (
+          <div className="manufacturer-gallery">
+            {xce.photos.map(image => <ManufacturerImage className="manufacturer-photo" key={image.src} image={image} />)}
+          </div>
+        )}
+      </div>
+      <dl className="manufacturer-stats" aria-label="Indicadores corporativos de Xuanchen Electric">
+        {xce.stats.map(([value, label]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <ul className="xce-products" aria-label="Familias de productos Xuanchen Electric">
+        {xce.products.map(([title, description, image]) => (
+          <li className="manufacturer-card" key={title}>
+            <ManufacturerImage className="manufacturer-equipment" image={image} />
+            <div>
               <h3>{title}</h3>
               <p>{description}</p>
-              <ExternalLink className="text-link" href={url} aria-label={'Ver ficha de ' + title + ' en XCE'}>Ver ficha en XCE</ExternalLink>
+              <WhatsAppLink className="text-link" topic="xceProduct" detail={title.toLowerCase()}
+                aria-label={'Consulta técnica sobre ' + title}>Consulta técnica</WhatsAppLink>
             </div>
           </li>
         ))}
       </ul>
-      <div className="actions">
-        <WhatsAppLink className="button button-primary" topic="xce">Solicitar información técnica de XCE</WhatsAppLink>
-        <ExternalLink className="button button-resource" href={url}>Sitio oficial de XCE</ExternalLink>
-      </div>
+      <XceManufacturing />
     </section>
+  )
+}
+
+function XceManufacturing() {
+  return (
+    <>
+      <section className="manufacturer-subsection" aria-labelledby="xce-brands-title">
+        <h3 id="xce-brands-title">Tecnología de marcas líderes a nivel mundial.</h3>
+        <p className="intro">Según la documentación comercial de XCE y la información proporcionada por el cliente, Xuanchen Electric declara acuerdos y autorizaciones de fabricación e integración para determinadas líneas de ABB, Schneider Electric y Siemens. El cliente indica que la autorización de ABB corresponde a China. La vigencia y el alcance de las autorizaciones están pendientes de validación documental.</p>
+        <ul className="xce-brands">
+          {xce.brands.map(({ name, products, logo, image }) => (
+            <li className="manufacturer-card" key={name}>
+              <ManufacturerImage className="manufacturer-equipment" image={image} />
+              <div>
+                <ManufacturerImage className="manufacturer-logo" image={logo} />
+                <h4>{name}</h4>
+                <ul>{products.map(product => <li key={product}>{product}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="manufacturer-subsection" aria-labelledby="xce-capacity-title">
+        <h3 id="xce-capacity-title">Capacidad de fabricación y exportación</h3>
+        <ol className="manufacturer-tiles">
+          {xce.stages.map(([name, image], index) => (
+            <li key={name}><ManufacturerImage image={image} /><span><small aria-hidden="true">0{index + 1}</small>{name}</span></li>
+          ))}
+        </ol>
+      </section>
+      <section className="manufacturer-subsection" aria-labelledby="xce-regions-title">
+        <h3 id="xce-regions-title">Presencia internacional de Xuanchen Electric</h3>
+        <p className="intro">Referencias internacionales presentadas por Xuanchen Electric.</p>
+        <ul className="manufacturer-tiles">
+          {xce.regions.map(([name, image]) => (
+            <li key={name}><ManufacturerImage image={image} /><span>{name}</span></li>
+          ))}
+        </ul>
+      </section>
+    </>
   )
 }
 
@@ -267,7 +361,15 @@ function Process({ stages, label, numbered = false }) {
   )
 }
 
-function Retrofit() {
+function ManufacturerVideo({ video, activeVideo, onActivate, featured }) {
+  return (
+    <IndustrialVideo video={video} active={activeVideo === video.id} onActivate={onActivate} featured={featured}>
+      <WhatsAppLink className="text-link" topic={video.topic}>{video.action}</WhatsAppLink>
+    </IndustrialVideo>
+  )
+}
+
+function Retrofit({ activeVideo, onActivate }) {
   const { retrofit } = site
   return (
     <section id="modernizacion" className="section retrofit" aria-labelledby="retrofit-title" tabIndex={-1}>
@@ -287,6 +389,33 @@ function Retrofit() {
         </div>
         <Process stages={retrofit.stages} label="Flujo de modernización y retrofit" />
         <WhatsAppLink className="button button-primary" topic="retrofit">{retrofit.action}</WhatsAppLink>
+        <section className="sodium-detail" aria-labelledby="sodium-detail-title">
+          <h3 id="sodium-detail-title">{sodium.title}</h3>
+          <p className="manufacturer-subtitle">{sodium.subtitle}</p>
+          <p className="intro">{sodium.description}</p>
+          <div className="sodium-grid">
+            <div>
+              <h4>Componentes de la solución</h4>
+              <ul className="retrofit-points">{sodium.components.map(item => <li key={item}>{item}</li>)}</ul>
+            </div>
+            <div>
+              <h4>Beneficios potenciales</h4>
+              <ul className="retrofit-points">{sodium.benefits.map(item => <li key={item}>{item}</li>)}</ul>
+            </div>
+          </div>
+          <p className="sodium-note">{sodium.note}</p>
+        </section>
+        {__INFINITUM_MEDIA_ENABLED__ && (
+          <section className="retrofit-videos" aria-labelledby="retrofit-videos-title">
+            <h2 id="retrofit-videos-title">Tecnología de baterías de sodio en acción</h2>
+            <p className="intro">Conozca mediante demostraciones audiovisuales del fabricante los aspectos de integración industrial y evaluación de seguridad de la tecnología de baterías de sodio-metal cloruro.</p>
+            <div className="retrofit-video-grid">
+              {[industrialVideos.integration, industrialVideos.thermal].map(video => (
+                <ManufacturerVideo key={video.id} video={video} activeVideo={activeVideo} onActivate={onActivate} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </section>
   )
@@ -399,35 +528,42 @@ function Experience() {
 }
 
 function Resources() {
+  const documents = site.resources.filter(resource => resource.pages)
+  const requests = site.resources.filter(resource => !resource.pages)
+
   return (
     <section id="recursos" className="section resources" aria-labelledby="resources-title" tabIndex={-1}>
       <div className="shell">
-        <Eyebrow>Documentación técnica</Eyebrow>
-        <h2 id="resources-title">Recursos técnicos para proyectos industriales</h2>
+        <Eyebrow>Recursos técnicos</Eyebrow>
+        <h2 id="resources-title">Documentación técnica y comercial</h2>
+        <p className="intro resources-description">Consulte información especializada sobre nuestros fabricantes, soluciones industriales y tecnologías de respaldo energético.</p>
         <ul className="resource-grid">
-          {site.resources.map(({ title, description, manufacturer, pages, pdf, requestLabel, topic }) => (
-            <li className={pages ? 'resource-card' : 'resource-card resource-card-service'} key={title}>
-              <div className="resource-meta">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                  strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                  <path d="M13.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5L13.5 3Z" />
-                  <path d="M13 3v7h7M8 14h8M8 17h6" />
-                </svg>
-                {pages && <span>PDF <span aria-hidden="true">·</span> {pages} {pages === 1 ? 'página' : 'páginas'}</span>}
-              </div>
+          {documents.map(({ title, description, manufacturer, pages, language, pdf, cover, size, publishedEdition, requestLabel, topic }) => (
+            <li className="resource-card" key={title}>
+              {pdf && cover && <img className="resource-cover" src={mediaUrl(cover)} alt="" loading="lazy" decoding="async" />}
+              <p className="resource-meta">PDF · {pages} páginas · {language}{pdf && size ? ' · ' + size : ''}</p>
               <h3>{title}</h3>
-              {manufacturer && <p className="resource-manufacturer">{manufacturer}</p>}
+              <p className="resource-manufacturer">{manufacturer}</p>
               <p className="resource-description">{description}</p>
               <div className="resource-actions">
                 {pdf ? (
                   <>
-                    <ExternalLink className="button button-primary" href={mediaUrl(pdf)} aria-label={'Ver PDF de ' + title}>Ver PDF</ExternalLink>
-                    <a className="text-link" href={mediaUrl(pdf)} download aria-label={'Descargar PDF de ' + title}>Descargar PDF</a>
+                    <ExternalLink className="button button-primary" href={mediaUrl(pdf)} aria-label={'Ver documento: ' + title}>Ver documento</ExternalLink>
+                    <a className="text-link" href={mediaUrl(pdf)} download aria-label={'Descargar PDF: ' + title}>Descargar PDF</a>
                   </>
                 ) : (
                   <WhatsAppLink className="button button-resource" topic={topic} aria-label={requestLabel + ': ' + title}>{requestLabel}</WhatsAppLink>
                 )}
+                {publishedEdition && <ExternalLink className="text-link" href={mediaUrl(publishedEdition)}>Ver folleto XCE disponible</ExternalLink>}
               </div>
+            </li>
+          ))}
+        </ul>
+        <ul className="resource-requests" aria-label="Otras solicitudes técnicas">
+          {requests.map(({ title, requestLabel, topic }) => (
+            <li key={topic}>
+              <span>{title}</span>
+              <WhatsAppLink className="text-link" topic={topic} aria-label={requestLabel + ': ' + title}>{requestLabel}</WhatsAppLink>
             </li>
           ))}
         </ul>
@@ -445,7 +581,8 @@ function Contact() {
           <h2 id="contact-title">{site.contact.title}</h2>
         </div>
         <div className="contact-panel">
-          <span>WhatsApp corporativo</span>
+          <span>Contacto comercial</span>
+          <strong className="contact-name">{site.contact.commercialName}</strong>
           {site.contact.email && <a className="contact-email" href={'mailto:' + site.contact.email}>{site.contact.email}</a>}
           <div className="actions">
             <WhatsAppLink className="button button-primary">Consultar por WhatsApp</WhatsAppLink>
@@ -492,6 +629,8 @@ function Footer() {
 }
 
 export default function App() {
+  const [activeVideo, setActiveVideo] = useState(null)
+
   useEffect(() => {
     const id = window.location.hash.slice(1)
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
@@ -504,8 +643,8 @@ export default function App() {
         <Header />
         <main id="contenido" tabIndex={-1}>
           <Hero />
-          <Solutions />
-          <Retrofit />
+          <Solutions activeVideo={activeVideo} onActivate={setActiveVideo} />
+          <Retrofit activeVideo={activeVideo} onActivate={setActiveVideo} />
           <Epc />
           <Sectors />
           <Investment />
