@@ -1,5 +1,5 @@
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { readFile, stat, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { createServer, defineConfig, loadEnv } from 'vite'
@@ -26,10 +26,9 @@ function publicationConfig(mode, command) {
   if (mediaPreview && process.env.CF_PAGES === '1') {
     throw new Error('La vista audiovisual de revisión solo puede compilarse localmente.')
   }
-  const manufacturerImagesPublic = env.INFINITUM_MANUFACTURER_IMAGES_PUBLIC === 'true'
   const indexable = command === 'build' && !mediaPreview && enabled === 'true'
   if (indexable && !siteUrl) throw new Error('Confirma INFINITUM_SITE_URL antes de habilitar la indexación.')
-  return { siteUrl, indexable, mediaPreview, manufacturerImagesPublic }
+  return { siteUrl, indexable, mediaPreview }
 }
 
 function structuredData(siteUrl) {
@@ -76,8 +75,8 @@ function structuredData(siteUrl) {
   }
 }
 
-async function prepareMedia(root, outDir, mediaPreview, paths) {
-  const sourceDir = resolve(root, mediaPreview ? '.local-media' : 'public')
+async function validateMedia(root, paths) {
+  const sourceDir = resolve(root, 'public')
 
   for (const path of new Set(paths)) {
     const relative = path.slice(1)
@@ -89,15 +88,10 @@ async function prepareMedia(root, outDir, mediaPreview, paths) {
     if (!info.isFile() || info.size > 25 * 1024 * 1024) {
       throw new Error('El recurso audiovisual no cumple el límite de 25 MiB: ' + source)
     }
-    if (mediaPreview) {
-      const target = resolve(outDir, relative)
-      await mkdir(dirname(target), { recursive: true })
-      await copyFile(source, target)
-    }
   }
 }
 
-function siteHtml({ siteUrl, indexable, mediaPreview, manufacturerImagesPublic }) {
+function siteHtml({ siteUrl, indexable }) {
   let config
   const absolute = (path) => siteUrl ? new URL(path, siteUrl).href : path
   const image = seo.socialImage
@@ -146,15 +140,12 @@ function siteHtml({ siteUrl, indexable, mediaPreview, manufacturerImagesPublic }
       if (config.command !== 'build' || config.build.watch || !config.build.write) return
       const outDir = resolve(config.root, config.build.outDir)
       const videoAssets = Object.values(industrialVideos).flatMap(({ src, poster }) => [src, poster])
-      await prepareMedia(config.root, outDir, false, videoAssets)
-      if (mediaPreview || manufacturerImagesPublic) {
-        await prepareMedia(config.root, outDir, mediaPreview, manufacturerAssetPaths)
-      }
+      const documents = site.resources.flatMap(({ pdf, cover }) => [pdf, cover].filter(Boolean))
+      await validateMedia(config.root, [...videoAssets, ...manufacturerAssetPaths, ...documents])
       const entry = resolve(outDir, 'index.html')
       const renderer = await createServer({
         root: config.root,
         configFile: false,
-        define: config.define,
         server: { middlewareMode: true, hmr: false, watch: null },
       })
       try {
@@ -186,9 +177,6 @@ export default defineConfig(({ mode, command }) => {
   const publication = publicationConfig(mode, command)
   return {
     appType: 'mpa',
-    define: {
-      __INFINITUM_MANUFACTURER_IMAGES_ENABLED__: publication.mediaPreview || publication.manufacturerImagesPublic,
-    },
     ...(publication.mediaPreview && { build: { outDir: 'dist-media-preview' } }),
     plugins: [siteHtml(publication)],
   }

@@ -70,6 +70,17 @@ export const sodium = {
     'Potencial reducción de la huella de carbono y del costo total de propiedad (TCO).',
   ],
   note: 'Beneficios potenciales declarados por Chloride, sujetos a evaluación técnica, dimensionamiento y condiciones de cada instalación.',
+  comparison: [
+    ['NiCd', '15 m²', '32 m³', '26 t'],
+    ['VRLA', '12 m²', '28 m³', '28 t'],
+    ['SMC', '3,2 m²', '6,6 m³', '4,8 t'],
+  ],
+  comparisonNote: 'Valores correspondientes al ejemplo comparativo presentado por Chloride. Los resultados pueden variar según el dimensionamiento, autonomía y condiciones de cada proyecto.',
+  examples: [
+    ['Antes · Banco de baterías convencional', chlorideImage('smc-antes', 'Banco de baterías convencional mostrado por Chloride.')],
+    ['Después · Módulos de sodio SMC', chlorideImage('smc-despues', 'Gabinete con módulos SMC mostrado por Chloride.')],
+    ['Otro ejemplo de retrofit', chlorideImage('smc-ejemplo-adicional', 'Comparación de un banco convencional y módulos SMC en otra instalación.')],
+  ],
 }
 
 export const manufacturerAssetPaths = [
@@ -80,4 +91,5 @@ export const manufacturerAssetPaths = [
   ...xce.regions.map(([, image]) => image),
   chloride.photo,
   ...chloride.families.map(([, , image]) => image),
+  ...sodium.examples.map(([, image]) => image),
 ].map(({ src }) => src)

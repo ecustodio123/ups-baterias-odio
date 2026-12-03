@@ -373,7 +373,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .resources h2 { max-width: 810px; }
 .resources-description { margin-top: 12px; }
-.resource-cover { width: auto; height: 135px; object-fit: contain; }
+.resource-cover { width: 100%; height: 150px; margin-bottom: 12px; object-fit: contain; object-position: left center; }
 .resource-requests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .resource-requests li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 9px 15px; border: 1px solid var(--line); font-weight: 750; }
 .contact-name { font: 700 clamp(1.25rem, 2.5vw, 1.75rem)/1.2 var(--heading); }
@@ -516,4 +516,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 620px) {
   .xce-products, .xce-brands, .chloride-families, .sodium-grid, .resource-requests { grid-template-columns: minmax(0, 1fr); }
   .manufacturer-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sodium-comparison { margin-top: 24px; }
+.sodium-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; background: white; text-align: left; }
+.sodium-comparison caption { padding-bottom: 9px; text-align: left; font-weight: 800; }
+.sodium-comparison :is(th, td) { padding: 11px clamp(6px, 2vw, 19px); border: 1px solid var(--line); font-size: clamp(.79rem, 1.25vw, 1rem); }
+.sodium-comparison thead { color: white; background: var(--navy-light); }
+.sodium-comparison tbody tr:last-child { background: #e5f1fa; }
+.sodium-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.sodium-examples figure { min-width: 0; background: white; border: 1px solid var(--line); }
+.sodium-examples img { width: 100%; height: auto; aspect-ratio: 1.55; object-fit: contain; }
+.sodium-examples figcaption { padding: 9px 12px; color: var(--text); font-size: .875rem; font-weight: 750; }
+@media (max-width: 620px) {
+  .sodium-examples { grid-template-columns: minmax(0, 1fr); }
 }

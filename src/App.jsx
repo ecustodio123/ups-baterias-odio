@@ -234,7 +234,6 @@ function Solutions({ activeVideo, onActivate }) {
 }
 
 function ManufacturerImage({ image, className }) {
-  if (!__INFINITUM_MANUFACTURER_IMAGES_ENABLED__) return null
   return <img className={className} src={mediaUrl(image.src)} alt={image.alt} loading="lazy" decoding="async" />
 }
 
@@ -277,11 +276,9 @@ function XcePortfolio() {
             <ExternalLink className="button button-resource" href={xce.url}>Sitio oficial de XCE</ExternalLink>
           </div>
         </div>
-        {__INFINITUM_MANUFACTURER_IMAGES_ENABLED__ && (
-          <div className="manufacturer-gallery">
-            {xce.photos.map(image => <ManufacturerImage className="manufacturer-photo" key={image.src} image={image} />)}
-          </div>
-        )}
+        <div className="manufacturer-gallery">
+          {xce.photos.map(image => <ManufacturerImage className="manufacturer-photo" key={image.src} image={image} />)}
+        </div>
       </div>
       <dl className="manufacturer-stats" aria-label="Indicadores corporativos de Xuanchen Electric">
         {xce.stats.map(([value, label]) => (
@@ -402,6 +399,28 @@ function Retrofit({ activeVideo, onActivate }) {
             </div>
           </div>
           <p className="sodium-note">{sodium.note}</p>
+          <div className="sodium-comparison">
+            <table aria-describedby="sodium-comparison-note">
+              <caption>Comparación de bancos de baterías</caption>
+              <thead>
+                <tr><th scope="col">Tecnología</th><th scope="col">Superficie</th><th scope="col">Volumen</th><th scope="col">Peso</th></tr>
+              </thead>
+              <tbody>
+                {sodium.comparison.map(([name, area, volume, weight]) => (
+                  <tr key={name}><th scope="row">{name}</th><td>{area}</td><td>{volume}</td><td>{weight}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p id="sodium-comparison-note" className="sodium-note">{sodium.comparisonNote}</p>
+          </div>
+          <div className="sodium-examples" aria-label="Ejemplos de retrofit de Chloride">
+            {sodium.examples.map(([label, image]) => (
+              <figure key={label}>
+                <ManufacturerImage image={image} />
+                <figcaption>{label}</figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
         <section className="retrofit-videos" aria-labelledby="retrofit-videos-title">
           <h2 id="retrofit-videos-title">Tecnología de baterías de sodio en acción</h2>
@@ -534,7 +553,7 @@ function Resources() {
         <h2 id="resources-title">Documentación técnica y comercial</h2>
         <p className="intro resources-description">Consulte información especializada sobre nuestros fabricantes, soluciones industriales y tecnologías de respaldo energético.</p>
         <ul className="resource-grid">
-          {documents.map(({ title, description, manufacturer, pages, language, pdf, cover, size, publishedEdition, requestLabel, topic }) => (
+          {documents.map(({ title, description, manufacturer, pages, language, pdf, cover, size, requestLabel, topic }) => (
             <li className="resource-card" key={title}>
               {pdf && cover && <img className="resource-cover" src={mediaUrl(cover)} alt="" loading="lazy" decoding="async" />}
               <p className="resource-meta">PDF · {pages} páginas · {language}{pdf && size ? ' · ' + size : ''}</p>
@@ -550,7 +569,6 @@ function Resources() {
                 ) : (
                   <WhatsAppLink className="button button-resource" topic={topic} aria-label={requestLabel + ': ' + title}>{requestLabel}</WhatsAppLink>
                 )}
-                {publishedEdition && <ExternalLink className="text-link" href={mediaUrl(publishedEdition)}>Ver folleto XCE disponible</ExternalLink>}
               </div>
             </li>
           ))}
