@@ -27,6 +27,6 @@ La compilación genera los metadatos y prerenderiza la landing. La indexación p
 
 ## Videos publicados y revisión local
 
-Los tres MP4 autorizados están en `public/videos/` y sus portadas en `public/images/video-posters/`. La compilación habitual los incluye en `dist` y valida el tamaño individual. Los metadatos están en `src/config/videos.js`. Los archivos mantienen sus pistas H.264 y AAC con `faststart`. El reproductor inicia la descarga al pulsar «Reproducir» y detiene el video anterior al abrir otro. Para añadir `VideoObject` hace falta una URL pública definitiva y una fecha de publicación verificable.
+Los MP4 autorizados de Chloride, HORIEN y XCE están en `public/videos/` y sus portadas en `public/images/video-posters/`. La compilación habitual los incluye en `dist` y valida el tamaño individual. Los metadatos están en `src/config/videos.js`. Los archivos mantienen sus pistas H.264 y AAC con `faststart`. Los reproductores descargan los clips al pulsar «Reproducir». Los tres clips de XCE se abren en un diálogo, conservan sus proporciones y devuelven el foco a la miniatura al cerrarse. Para añadir `VideoObject` hace falta una URL pública definitiva y una fecha de publicación verificable.
 
 Para revisar localmente los mismos materiales públicos con indexación desactivada, ejecutar `npm run build -- --mode media-preview` y `npm run preview -- --mode media-preview --host 127.0.0.1`. La vista de revisión usa `dist-media-preview/`, mantiene `noindex, nofollow` y solo se compila localmente.

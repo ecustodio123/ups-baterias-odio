@@ -42,3 +42,39 @@ export const industrialVideos = {
     topic: 'thermalVideo',
   },
 }
+
+export const xceVideos = [
+  {
+    id: 'mdmax-st',
+    title: 'MDMAX ST | Distribución eléctrica inteligente',
+    description: 'Conoce una solución de distribución eléctrica que incorpora interfaces digitales, monitoreo de parámetros operativos y herramientas inteligentes para la gestión de equipos eléctricos.',
+    category: 'Digitalización y monitoreo',
+    duration: '2:03',
+    src: '/videos/mdmax-st-distribucion-inteligente.mp4',
+    poster: '/images/video-posters/mdmax-st-distribucion-inteligente.webp',
+    width: 960,
+    height: 544,
+  },
+  {
+    id: 'unisafe-aplicaciones',
+    title: 'ABB UniSafe | Tecnología y aplicaciones',
+    description: 'Presentación de celdas de media tensión con aislamiento en aire, interruptores de vacío y soluciones orientadas a la distribución eléctrica en entornos industriales.',
+    category: 'Equipamiento de media tensión',
+    duration: '1:19',
+    src: '/videos/abb-unisafe-tecnologia-aplicaciones.mp4',
+    poster: '/images/video-posters/abb-unisafe-tecnologia-aplicaciones.webp',
+    width: 720,
+    height: 1280,
+  },
+  {
+    id: 'unisafe-demostracion',
+    title: 'ABB UniSafe | Demostración técnica',
+    description: 'Recorrido técnico por equipos eléctricos, componentes internos, interruptores y sistemas de monitoreo de temperatura durante procesos de preparación y pruebas.',
+    category: 'Demostración técnica',
+    duration: '0:41',
+    src: '/videos/abb-unisafe-demostracion-tecnica.mp4',
+    poster: '/images/video-posters/abb-unisafe-demostracion-tecnica.webp',
+    width: 720,
+    height: 1280,
+  },
+]

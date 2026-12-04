@@ -3,6 +3,7 @@ import { site } from './config'
 import { industrialVideos } from './config/videos'
 import { chloride, sodium, xce } from './config/manufacturers'
 import IndustrialVideo from './IndustrialVideo'
+import XceVideos from './XceVideos'
 
 const staticHeroQuery = '(max-width: 820px), (prefers-reduced-motion: reduce)'
 const mediaUrl = (path) => path.startsWith('/') ? import.meta.env.BASE_URL + path.slice(1) : path
@@ -227,7 +228,7 @@ function Solutions({ activeVideo, onActivate }) {
         </div>
         <ChlorideProfile />
         <ManufacturerVideo video={industrialVideos.chloride} activeVideo={activeVideo} onActivate={onActivate} featured />
-        <XcePortfolio />
+        <XcePortfolio onVideoOpen={() => onActivate(null)} />
       </div>
     </section>
   )
@@ -262,7 +263,7 @@ function ChlorideProfile() {
   )
 }
 
-function XcePortfolio() {
+function XcePortfolio({ onVideoOpen }) {
   return (
     <section id="portafolio-xce" className="manufacturer-section xce-portfolio" aria-labelledby="xce-title" tabIndex={-1}>
       <div className="manufacturer-intro">
@@ -298,6 +299,9 @@ function XcePortfolio() {
           </li>
         ))}
       </ul>
+      <XceVideos onOpen={onVideoOpen}>
+        <WhatsAppLink className="button button-primary" topic="xce">Solicitar información técnica</WhatsAppLink>
+      </XceVideos>
       <XceManufacturing />
     </section>
   )

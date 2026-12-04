@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { createServer, defineConfig, loadEnv } from 'vite'
 import { seo } from './src/config/seo.js'
 import { site } from './src/config.js'
-import { industrialVideos } from './src/config/videos.js'
+import { industrialVideos, xceVideos } from './src/config/videos.js'
 import { manufacturerAssetPaths } from './src/config/manufacturers.js'
 
 function publicationConfig(mode, command) {
@@ -139,7 +139,7 @@ function siteHtml({ siteUrl, indexable }) {
     async writeBundle() {
       if (config.command !== 'build' || config.build.watch || !config.build.write) return
       const outDir = resolve(config.root, config.build.outDir)
-      const videoAssets = Object.values(industrialVideos).flatMap(({ src, poster }) => [src, poster])
+      const videoAssets = [...Object.values(industrialVideos), ...xceVideos].flatMap(({ src, poster }) => [src, poster])
       const documents = site.resources.flatMap(({ pdf, cover }) => [pdf, cover].filter(Boolean))
       await validateMedia(config.root, [...videoAssets, ...manufacturerAssetPaths, ...documents])
       const entry = resolve(outDir, 'index.html')
